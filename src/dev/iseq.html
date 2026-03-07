@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en_US">
+<head>
+  <title>Integer Sequences</title>
+  <link rel="stylesheet" type="text/css" href="../css/main.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+
+  <script type="text/javascript" src="../js/jquery-1.7.1.min.js"></script>
+
+</head>
+<body>
+<!-- 1 -->
+
+<header>
+  <div class="menu" style="float: left;">
+    <a href="../index.html">~</a>
+  </div>
+  <div class="menu shadow">
+    <a href="https://blog.evanjbowling.com/2/">blog</a>
+    <a href="../dev/index.html">dev</a>
+    <a href="https://github.com/evanjbowling">github</a>
+    <a href="https://www.linkedin.com/pub/evan-bowling/85/326/900">linkedin</a>
+  </div>
+</header>
+<div id="wrapper">
+  <div id="main"><div><h1>Integer Sequences</h1><script type="text/javascript">params={};location.search.replace(/[?&]+([^=&]+)=([^&]*)/gi,function(s,k,v){params[k]=v});
+        function run() {
+          var n=BigInt($('#n').val());
+          var fn = null;
+          switch ($('#seq-type').val()) {
+            case 'powers-of-two':
+              fn = x => 2n ** x;
+              break;
+            case 'nat':
+              fn = x => x;
+              break;
+          }
+          var format = $('#seq-format').val();
+          if (fn != null) {
+            clearOutput();
+            for (var i=0n;i<=n;i++) {
+              if (format == 'list') {
+                $('#seq-list').append('<li>f(' + i + ') = ' + fn(i) + '</li>');
+              } else if (format == 'flex-grid') {
+                $('#seq-flex-grid').append('<span class="ic">' + fn(i) + '</span>');
+              }
+            }
+          }
+        }
+
+        function clearOutput() {
+          $('#seq-list').empty();
+          $('#seq-flex-grid').empty();
+        }
+       </script><select id="seq-type" name="seq-type"><option value="nat">x</option><option value="powers-of-two">2^x</option></select><label for="n"> n: </label><input id="n" name="n" value="100" /><br /><label for="seq-format">Format: </label><select id="seq-format" name="seq-format"><option value="list">list</option><option value="flex-grid">flex grid</option></select><button onclick="run()">▶</button><button onclick="clearOutput()">clear</button><div style="font-family: monospace;"><ul id="seq-list"></ul><div id="seq-flex-grid" style="display: flex; flex-wrap: wrap;"></div></div></div></div>
+</div>
+
+</body>
+</html>

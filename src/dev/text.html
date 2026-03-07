@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en_US">
+<head>
+  <title>Text Encoding</title>
+  <link rel="stylesheet" type="text/css" href="../css/main.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+
+  <script type="text/javascript" src="../js/jquery-1.7.1.min.js"></script>
+
+</head>
+<body>
+<!-- 1 -->
+
+<header>
+  <div class="menu" style="float: left;">
+    <a href="../index.html">~</a>
+  </div>
+  <div class="menu shadow">
+    <a href="https://blog.evanjbowling.com/2/">blog</a>
+    <a href="../dev/index.html">dev</a>
+    <a href="https://github.com/evanjbowling">github</a>
+    <a href="https://www.linkedin.com/pub/evan-bowling/85/326/900">linkedin</a>
+  </div>
+</header>
+<div id="wrapper">
+  <div id="main"><div><h1>Text Encoding</h1><script type="text/javascript">params={};location.search.replace(/[?&]+([^=&]+)=([^&]*)/gi,function(s,k,v){params[k]=v});
+         var h;
+
+function unicodePoints(s) {
+  var u=[],i=0,more=true;
+  do {
+    var cp=s.codePointAt(i);
+    if(cp===undefined) {
+      more=false;
+    } else if (0xFFFF < cp && cp < 0x110000) {
+      u.push(cp);
+      // skip next code point, but make sure it's in surrogates range
+      i+=1,cp=s.codePointAt(i);
+      if(cp===undefined || cp < 0xd800 || 0xdfff < cp) {
+        throw 'invalid code point';
+      }
+    } else if ((-1 < cp && cp < 0xd800) || (0xdfff < cp && cp < 0x10000)) {
+      u.push(cp);
+    } else {
+      throw 'invalid code point';
+    }
+    i+=1;
+  } while(more==true);
+  return u;
+}
+
+function utf8(s,bom) {
+  var r=[];
+  if(bom===true)r.push(0xEF,0xBB,0xBF);
+  for(var i=0;i<s.length;i++) {
+    var c=s[i];
+    if(c<0x80) {
+      r.push(c);
+    } else if(c<0x800) {
+      r.push(c >> 6 & 0x1f | 0xc0,
+                  c & 0x3F | 0x80);
+    } else if(c<0x010000) {
+      r.push(c>>12 & 0x0F | 0xE0,
+             c>> 6 & 0x3F | 0x80,
+                 c & 0x3F | 0x80);
+    } else if(c<0x110000) {
+      r.push(c>>18 & 0x07 | 0xF0,
+             c>>12 & 0x3F | 0x80,
+             c>> 6 & 0x3F | 0x80,
+                 c & 0x3F | 0x80);
+    }
+  }
+  return r;
+}
+
+         function run() {
+           if(h!==undefined)clearTimeout(h);
+           var format=$('#format').val();
+           var output,input=$('#in').val();
+           if(format=='unicode-hex') {
+             output=unicodePoints(input).map(x=>'0x'+x.toString(16)).toString();
+           } else if(format=='unicode-dec') {
+             output=unicodePoints(input).toString();
+           } else if(format=='unicode') {
+             output=unicodePoints(input).map(x=>{
+               var x2=x.toString(16).toUpperCase(),zpad=x2.length > 3 ? 0 : 4 - x2.length;
+               return 'U+'+'0'.repeat(zpad)+x2;
+             }).toString();
+           } else if(format=='utf8') {
+             output=utf8(unicodePoints(input),false).map(x=>x.toString(16)).toString();
+           } else if(format=='utf8-bom') {
+             output=utf8(unicodePoints(input),true).map(x=>x.toString(16)).toString();
+           }
+           $('#out').text(output);
+         }
+
+         function key() {
+           if(h!==undefined)clearTimeout(h);
+           h=setTimeout(run,150);
+         }
+
+         function clearOutput() {
+           $('#out').empty();
+           $('#in').empty();
+         }
+        </script><select id="format" name="format" onchange="run()"><option value="unicode-hex">unicode points (hex)</option><option value="unicode-dec">unicode points (decimal)</option><option value="unicode">unicode points</option><option value="utf8">UTF-8</option><option value="utf8-bom">UTF-8 (w/ BOM)</option></select><button onclick="clearOutput()">clear</button><br /><br /><h4 style="margin: 0">Input</h4><div style="font-family: monospace;"><textarea cols="80" id="in" name="in" onkeyup="key()" rows="8"></textarea></div><h4 style="margin: 0">Output</h4><div style="font-family: monospace;"><textarea cols="80" disabled="disabled" id="out" name="out" rows="8"></textarea></div></div></div>
+</div>
+
+</body>
+</html>
